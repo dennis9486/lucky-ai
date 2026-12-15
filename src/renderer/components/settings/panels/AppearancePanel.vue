@@ -191,21 +191,6 @@ const darkPreview = computed(() => theme.settings.dark)
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-8 tracking-tight;
-}
-.settings-section {
-  @apply mb-8;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text mb-1;
-}
-.section-desc {
-  @apply text-[13px] text-codex-muted mb-4 leading-relaxed;
-}
 .mode-cards {
   @apply grid grid-cols-3 gap-3;
 }
@@ -275,24 +260,11 @@ const darkPreview = computed(() => theme.settings.dark)
 .mode-radio-dot {
   @apply w-[8px] h-[8px] rounded-full bg-codex-accent;
 }
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
-}
-.settings-row {
-  @apply flex items-center justify-between gap-6 px-4 py-[15px];
-}
-.settings-row + .settings-row {
-  @apply border-t border-codex-border;
-}
 .row-label {
   @apply text-[14px] text-codex-text;
 }
 .number-wrap {
   @apply flex items-center gap-1.5 shrink-0;
-}
-.number-input {
-  @apply w-[52px] px-2 py-1.5 text-[13px] text-right rounded-[10px] border border-codex-border
-         bg-codex-hover outline-none focus:border-codex-accent tabular-nums text-codex-text;
 }
 .number-unit {
   @apply text-[12px] text-codex-muted;

@@ -3,6 +3,7 @@ import { tGlobal } from '../i18n/index.js'
 import { ref } from 'vue'
 import {
   DEFAULT_THEME_SETTINGS,
+  LEGACY_PRESET_PALETTES,
   THEME_PRESETS,
   type ThemeMode,
   type ThemePalette,
@@ -31,13 +32,28 @@ export const useThemeStore = defineStore('theme', () => {
     }, 400)
   }
 
+  /** 存的是历史默认值(用户从未自定义)→ 升级到新默认调色板;改过颜色的用户不动。 */
+  function isLegacyDefaultPalette(saved: Partial<ThemePalette> | undefined): boolean {
+    if (!saved) return false
+    return LEGACY_PRESET_PALETTES.some(
+      (legacy) =>
+        legacy.accent === saved.accent &&
+        legacy.background === saved.background &&
+        legacy.foreground === saved.foreground &&
+        legacy.contrast === saved.contrast
+    )
+  }
+
   async function load(): Promise<void> {
     const data = await unwrap<{ theme?: ThemeSettings }>(ipc.settings.get())
+    const savedLight = isLegacyDefaultPalette(data.theme?.light) ? undefined : data.theme?.light
+    const savedDark = isLegacyDefaultPalette(data.theme?.dark) ? undefined : data.theme?.dark
     settings.value = {
       ...DEFAULT_THEME_SETTINGS,
       ...data.theme,
-      light: { ...DEFAULT_THEME_SETTINGS.light, ...data.theme?.light },
-      dark: { ...DEFAULT_THEME_SETTINGS.dark, ...data.theme?.dark }
+      preset: savedLight || savedDark ? data.theme?.preset ?? DEFAULT_THEME_SETTINGS.preset : DEFAULT_THEME_SETTINGS.preset,
+      light: { ...DEFAULT_THEME_SETTINGS.light, ...savedLight },
+      dark: { ...DEFAULT_THEME_SETTINGS.dark, ...savedDark }
     }
     apply()
   }

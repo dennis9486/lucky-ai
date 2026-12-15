@@ -1040,42 +1040,11 @@ defineExpose({ save, applyLocalToStore, isDirty })
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-header {
-  @apply flex items-start justify-between gap-4 mb-8;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text tracking-tight mb-1;
-}
-.panel-desc {
-  @apply text-[13px] text-codex-muted leading-relaxed;
-}
-.save-btn {
-  @apply px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors shrink-0
-         bg-codex-hover text-codex-muted cursor-not-allowed;
-}
 .save-btn.is-enabled {
   @apply bg-codex-accent cursor-pointer hover:opacity-90;
 }
-.save-btn:disabled {
-  @apply opacity-70 cursor-wait;
-}
 .save-btn.is-saved {
   @apply bg-emerald-500 cursor-default;
-}
-.settings-section {
-  @apply mb-10;
-}
-.section-heading-row {
-  @apply flex items-start justify-between gap-4 mb-4;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text mb-1;
-}
-.section-desc {
-  @apply text-[13px] text-codex-muted mb-4 leading-relaxed;
 }
 .provider-list {
   @apply space-y-3;
@@ -1091,8 +1060,9 @@ defineExpose({ save, applyLocalToStore, isDirty })
   @apply flex items-center gap-2 shrink-0;
 }
 .preset-select {
-  @apply h-9 min-w-[220px] rounded-[10px] border border-codex-border bg-codex-hover
-         px-3 text-[13px] text-codex-text outline-none;
+  @apply h-9 min-w-[220px] rounded-[10px] border border-codex-border
+         px-3 text-[13px] text-codex-text outline-none transition-colors;
+  background-color: var(--codex-inset);
 }
 .preset-select:focus {
   border-color: var(--codex-accent);
@@ -1165,7 +1135,8 @@ defineExpose({ save, applyLocalToStore, isDirty })
   @apply mx-1 h-5 w-px shrink-0 bg-codex-border;
 }
 .test-badge {
-  @apply max-w-[140px] truncate text-[11px] px-2 py-0.5 rounded-md bg-codex-hover text-codex-muted;
+  @apply max-w-[140px] truncate rounded-full px-2 py-0.5 text-[11px] text-codex-muted;
+  background: color-mix(in srgb, var(--codex-text) 6%, var(--codex-bg));
 }
 .test-badge.is-ok {
   @apply bg-emerald-50 text-emerald-700;
@@ -1173,18 +1144,11 @@ defineExpose({ save, applyLocalToStore, isDirty })
 .test-badge.is-error {
   @apply bg-red-50 text-red-600;
 }
-.icon-btn {
-  @apply inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg text-codex-muted
-         hover:bg-codex-hover hover:text-codex-text transition-colors;
-}
 .icon-btn.is-pinned {
   color: var(--codex-accent, #2563eb);
 }
 .icon-btn.danger:hover {
   @apply text-red-500;
-}
-.icon-btn:disabled {
-  @apply opacity-40 cursor-not-allowed hover:bg-transparent hover:text-codex-muted;
 }
 .is-spinning {
   animation: spin 0.8s linear infinite;
@@ -1209,12 +1173,6 @@ defineExpose({ save, applyLocalToStore, isDirty })
 }
 .model-actions {
   @apply flex items-center gap-1.5;
-}
-.mini-action {
-  @apply inline-flex items-center gap-1.5 rounded-lg border border-codex-border bg-codex-bg
-         px-2.5 py-1 text-[11.5px] font-medium text-codex-text-secondary transition-colors
-         hover:border-codex-border-hover hover:text-codex-text
-         disabled:cursor-not-allowed disabled:opacity-40;
 }
 .model-table {
   @apply overflow-hidden rounded-xl border;
@@ -1275,31 +1233,6 @@ defineExpose({ save, applyLocalToStore, isDirty })
   @apply inline-flex h-7 w-7 items-center justify-center justify-self-center rounded-md text-codex-muted hover:bg-codex-hover hover:text-red-500
          disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-codex-muted;
 }
-.field-label {
-  @apply block text-[12px] font-medium text-codex-text-secondary mb-1.5;
-}
-.field-input {
-  @apply w-full px-3 py-2 text-[13px] rounded-[10px] border border-codex-border outline-none transition-colors;
-  background: color-mix(in srgb, var(--codex-text) 2.5%, var(--codex-bg));
-}
-.field-input:focus {
-  border-color: var(--codex-accent);
-}
-.field-input:disabled {
-  @apply cursor-not-allowed opacity-70;
-}
-.field-hint {
-  @apply text-[11px] text-codex-muted mt-1.5;
-}
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
-}
-.settings-row {
-  @apply flex items-center justify-between gap-6 px-4 py-3.5;
-}
-.settings-row + .settings-row {
-  @apply border-t border-codex-border;
-}
 .agent-power-row {
   background-color: color-mix(in srgb, var(--codex-hover) 35%, transparent);
 }
@@ -1333,28 +1266,13 @@ defineExpose({ save, applyLocalToStore, isDirty })
 .policy-select,
 .policy-pattern,
 .policy-note {
-  @apply h-9 min-w-0 rounded-[9px] border border-codex-border bg-codex-hover
-         px-2.5 text-[12px] text-codex-text outline-none;
+  @apply h-9 min-w-0 rounded-[10px] border border-codex-border
+         px-2.5 text-[12px] text-codex-text outline-none transition-colors;
+  background-color: var(--codex-inset);
 }
 .policy-select:focus,
 .policy-pattern:focus,
 .policy-note:focus {
-  border-color: var(--codex-accent);
-}
-.row-text {
-  @apply flex-1 min-w-0 pr-4;
-}
-.row-title {
-  @apply text-[14px] font-medium text-codex-text;
-}
-.row-desc {
-  @apply text-[12px] text-codex-muted mt-0.5 leading-relaxed;
-}
-.number-input {
-  @apply w-28 px-3 py-1.5 text-[13px] text-right rounded-[10px] border border-codex-border
-         bg-codex-hover outline-none tabular-nums shrink-0;
-}
-.number-input:focus {
   border-color: var(--codex-accent);
 }
 .skills-card {
@@ -1365,13 +1283,5 @@ defineExpose({ save, applyLocalToStore, isDirty })
 }
 .skills-field {
   @apply min-w-0;
-}
-.textarea-field {
-  @apply w-full resize-y min-h-[120px] px-3 py-2.5 text-[13px] leading-relaxed
-         rounded-xl border border-codex-border outline-none bg-codex-hover
-         placeholder:text-codex-muted;
-}
-.textarea-field:focus {
-  border-color: var(--codex-accent);
 }
 </style>

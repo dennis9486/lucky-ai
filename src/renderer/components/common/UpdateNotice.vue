@@ -151,8 +151,8 @@ const version = computed(() => updater.state.version ?? '')
   transition: opacity 0.12s ease;
 }
 .update-btn.is-primary {
-  background: var(--codex-accent, #2563eb);
-  color: #fff;
+  background: var(--codex-accent);
+  color: var(--codex-bg);
 }
 .update-btn.is-primary:hover {
   opacity: 0.9;

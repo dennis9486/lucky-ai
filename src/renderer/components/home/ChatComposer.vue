@@ -718,7 +718,7 @@ defineExpose({ focus: () => editorRef.value?.focus() })
 }
 .composer-rich-input :deep(.rich-reference-chip-icon.is-folder) {
   position: relative;
-  border: 1.6px solid #2b8cff;
+  border: 1.6px solid var(--codex-accent);
   border-radius: 3px;
 }
 .composer-rich-input :deep(.rich-reference-chip-icon.is-folder)::before {
@@ -728,7 +728,7 @@ defineExpose({ focus: () => editorRef.value?.focus() })
   top: -4px;
   width: 7px;
   height: 4px;
-  border: 1.6px solid #2b8cff;
+  border: 1.6px solid var(--codex-accent);
   border-bottom: 0;
   border-radius: 2px 2px 0 0;
   background: var(--codex-bg);

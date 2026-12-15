@@ -297,8 +297,13 @@ async function save(): Promise<void> {
   @apply block text-[13px] font-medium text-codex-text;
 }
 .field-input {
-  @apply w-full px-3 py-2 text-[13px] rounded-lg border border-codex-border
-         bg-codex-hover outline-none focus:border-codex-accent;
+  @apply w-full rounded-[10px] border border-codex-border px-3 py-2 text-[13px]
+         outline-none transition-colors;
+  background-color: var(--codex-inset);
+}
+.field-input:focus {
+  border-color: color-mix(in srgb, var(--codex-accent) 55%, var(--codex-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--codex-accent) 10%, transparent);
 }
 .arg-list {
   @apply space-y-2;
@@ -310,14 +315,15 @@ async function save(): Promise<void> {
   @apply p-2 rounded-lg text-codex-muted hover:bg-codex-hover hover:text-codex-text transition-colors shrink-0;
 }
 .add-row-btn {
-  @apply w-full py-2 text-[13px] rounded-lg border border-codex-border bg-codex-hover
-         text-codex-text-secondary hover:bg-codex-bg transition-colors;
+  @apply w-full rounded-[10px] border border-codex-border py-2 text-[13px]
+         text-codex-text-secondary transition-colors hover:bg-codex-hover hover:text-codex-text;
+  background-color: var(--codex-inset);
 }
 .form-footer {
   @apply flex justify-end mt-5;
 }
 .save-btn {
-  @apply px-5 py-2 text-[13px] font-medium rounded-lg bg-codex-text text-white
+  @apply px-5 py-2 text-[13px] font-medium rounded-lg bg-codex-text text-codex-bg
          hover:opacity-90 transition-opacity disabled:opacity-50;
 }
 .error-text {

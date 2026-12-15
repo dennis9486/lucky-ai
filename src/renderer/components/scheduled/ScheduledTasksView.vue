@@ -592,7 +592,7 @@ function formatScheduleText(task: ScheduledTask): string {
   gap: 10px;
   min-height: 52px;
   padding: 8px 6px;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   outline: 0;
   transition: background 0.15s ease;
@@ -607,13 +607,13 @@ function formatScheduleText(task: ScheduledTask): string {
 .task-row.paused {
   opacity: 0.88;
 }
-.pending-section h2 {
-  color: #b45309;
-  border-bottom-color: color-mix(in srgb, #d97706 30%, var(--codex-border, #e8e8e8));
-}
+/* 到期区:中性卡片,状态只留 3px 琥珀细条(纯粹黑白语言,拒绝整面橙染) */
 .task-row.pending {
-  background: color-mix(in srgb, #d97706 8%, transparent);
-  padding-left: 14px;
+  background: var(--codex-inset);
+  box-shadow:
+    inset 0 0 0 1px var(--codex-border-soft),
+    inset 3px 0 0 color-mix(in srgb, #d97706 60%, transparent);
+  padding-left: 16px;
   padding-right: 12px;
 }
 .pending-actions {
@@ -630,20 +630,18 @@ function formatScheduleText(task: ScheduledTask): string {
   gap: 6px;
   min-width: 92px;
   height: 32px;
-  padding: 0 13px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, #d97706 40%, var(--codex-border, #ddd));
-  background: color-mix(in srgb, #d97706 12%, transparent);
-  color: #b45309;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--codex-text);
+  color: var(--codex-bg);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 .run-pending:hover:not(:disabled) {
-  background: color-mix(in srgb, #d97706 20%, transparent);
-  border-color: color-mix(in srgb, #d97706 58%, var(--codex-border, #ddd));
-  color: #92400e;
+  opacity: 0.88;
 }
 .run-pending:disabled {
   opacity: 0.6;
@@ -654,13 +652,13 @@ function formatScheduleText(task: ScheduledTask): string {
   height: 32px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 8px;
-  color: color-mix(in srgb, #b45309 55%, var(--codex-muted, #8d8d8d));
+  border-radius: 999px;
+  color: var(--codex-muted, #8d8d8d);
   transition: background 0.15s ease, color 0.15s ease;
 }
 .dismiss-pending:hover {
-  background: color-mix(in srgb, #d97706 13%, transparent);
-  color: #92400e;
+  background: var(--codex-hover);
+  color: var(--codex-text);
 }
 .task-main {
   display: grid;
@@ -746,14 +744,17 @@ function formatScheduleText(task: ScheduledTask): string {
   grid-template-rows: auto auto 1fr auto;
   min-height: 170px;
   padding: 20px;
-  border: 1px solid var(--codex-border, #e4e4e4);
-  border-radius: 8px;
-  background: transparent;
+  border: 1px solid var(--codex-border-soft);
+  border-radius: 12px;
+  background: var(--codex-bg);
+  box-shadow: var(--codex-shadow-card);
   text-align: left;
   color: var(--codex-text, #1f1f1f);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .template-card:hover {
-  background: var(--codex-hover, #f6f6f6);
+  border-color: var(--codex-border-hover);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
 }
 .template-card strong {
   margin-top: 16px;

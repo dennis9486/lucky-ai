@@ -724,7 +724,7 @@ function fallbackResultIcon(path: string): void {
   @apply flex h-6 w-6 items-center justify-center rounded text-codex-text-secondary transition-colors hover:bg-codex-hover hover:text-codex-text;
 }
 .commit-btn {
-  @apply mx-3 mt-2 flex h-8 shrink-0 items-center justify-center gap-2 rounded-md bg-[#3f87b8] text-[13px] font-semibold text-white
+  @apply mx-3 mt-2 flex h-8 shrink-0 items-center justify-center gap-2 rounded-md bg-codex-text text-[13px] font-semibold text-codex-bg
          transition-colors hover:bg-[#3578a7] disabled:cursor-not-allowed disabled:opacity-45;
 }
 .git-message {
@@ -897,7 +897,7 @@ function fallbackResultIcon(path: string): void {
          whitespace-pre font-mono text-[11px] leading-relaxed text-codex-text;
 }
 .review-btn {
-  @apply mt-1.5 flex h-8 w-full items-center justify-center gap-2 rounded-md bg-[#3f87b8] text-[13px] font-semibold text-white
+  @apply mt-1.5 flex h-8 w-full items-center justify-center gap-2 rounded-md bg-codex-text text-[13px] font-semibold text-codex-bg
          transition-colors hover:bg-[#3578a7] disabled:cursor-not-allowed disabled:opacity-50;
 }
 .review-result {

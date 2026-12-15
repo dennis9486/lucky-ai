@@ -502,64 +502,10 @@ function memoryLineageHint(memory: AgentMemory): string {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-8 tracking-tight;
-}
-.settings-section {
-  @apply mb-8;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text mb-1;
-}
-.section-desc {
-  @apply text-[13px] text-codex-muted mb-4 leading-relaxed;
-}
 .memory-header {
   @apply mb-3;
 }
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
-}
-.settings-row {
-  @apply flex items-center justify-between gap-6 px-4 py-3.5;
-}
-.settings-row + .settings-row {
-  @apply border-t border-codex-border;
-}
-.row-text {
-  @apply flex-1 min-w-0;
-}
-.row-title {
-  @apply text-[14px] font-medium text-codex-text;
-}
-.row-desc {
-  @apply text-[12px] text-codex-muted mt-0.5 leading-relaxed;
-}
-.row-link {
-  @apply text-codex-accent hover:underline;
-}
-.select-wrap {
-  @apply relative shrink-0;
-}
-.settings-select {
-  @apply appearance-none pl-3 pr-8 py-1.5 text-[13px] text-codex-text
-         bg-codex-hover border border-codex-border rounded-lg cursor-pointer
-         outline-none focus:border-codex-accent min-w-[120px];
-}
 .compact-select,
-.number-input {
-  @apply shrink-0 rounded-lg border border-codex-border bg-codex-hover px-3 py-1.5 text-[13px]
-         text-codex-text outline-none focus:border-codex-accent;
-}
-.number-input {
-  @apply w-20;
-}
-.select-chevron {
-  @apply absolute right-2.5 top-1/2 -translate-y-1/2 text-codex-muted pointer-events-none;
-}
 .instructions-card {
   @apply rounded-xl border border-codex-border bg-codex-bg overflow-hidden;
 }
@@ -577,15 +523,11 @@ function memoryLineageHint(memory: AgentMemory): string {
 .instructions-footer {
   @apply flex justify-end mt-3;
 }
-.save-btn {
-  @apply px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors
-         bg-codex-border text-codex-muted cursor-not-allowed;
-}
 .save-btn.is-enabled {
   @apply bg-codex-text text-codex-bg cursor-pointer hover:opacity-90;
 }
 .save-btn.is-saved {
-  @apply bg-codex-accent text-white cursor-default;
+  @apply bg-emerald-500 text-white cursor-default;
 }
 .reset-btn {
   @apply text-[13px] font-medium text-red-500 hover:text-red-600

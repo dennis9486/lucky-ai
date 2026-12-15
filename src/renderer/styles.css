@@ -7,24 +7,29 @@
   html, body, #app { height: 100%; margin: 0; }
 
   :root {
-    --codex-bg: #fafafa;
-    --codex-sidebar: #f5f5f5;
-    --codex-sidebar-hover: #ebebeb;
-    --codex-composer-surface: #f7f7f7;
-    --codex-composer-bar: #f7f7f7;
-    --codex-editor-chrome: #f3f3f3;
+    /* 「纯粹黑白」预绘兜底(运行时由 theme-apply 按同配方生成) */
+    --codex-bg: #ffffff;
+    --codex-sidebar: #fbfbfb;
+    --codex-sidebar-hover: #f1f1f1;
+    --codex-composer-surface: #fdfdfd;
+    --codex-composer-bar: #fdfdfd;
+    --codex-editor-chrome: #f8f8f8;
     --codex-editor-tab-height: 40px;
     /* 内容区统一阅读列宽：首页欢迎/会话消息/输入框共用同一值，
        切换 home ↔ chat 时宽度零跳变，且天然限制窄窗口横向溢出。 */
     --content-measure: 1040px;
-    --codex-text: #1a1a1a;
-    --codex-text-secondary: #4a4a4a;
-    --codex-muted: #8a8a8a;
-    --codex-border: #e5e5e5;
-    --codex-border-hover: #d4d4d4;
-    --codex-hover: #f0f0f0;
-    --codex-accent: #2563eb;
-    --codex-accent-hover: #1d4ed8;
+    --codex-text: #0f0f0f;
+    --codex-text-secondary: #555555;
+    --codex-muted: #a1a1a1;
+    --codex-border: #ececec;
+    --codex-border-hover: #d6d6d6;
+    --codex-hover: #f5f5f5;
+    --codex-accent: #0f0f0f;
+    --codex-accent-hover: #000000;
+    /* 统一表面语言：内嵌控件底色 / 卡片柔边框 / 卡片微影（全页面复用，禁止再散写 color-mix 变体） */
+    --codex-inset: color-mix(in srgb, var(--codex-text) 2.5%, var(--codex-bg));
+    --codex-border-soft: color-mix(in srgb, var(--codex-border) 85%, transparent);
+    --codex-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
     --codex-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --codex-code-font-size: 12px;
     --scrollbar-size: 8px;
@@ -107,8 +112,9 @@
 
 @layer components {
   .btn-primary {
-    @apply px-3 py-1.5 bg-codex-accent text-white rounded-lg text-sm font-medium
+    @apply px-3 py-1.5 bg-codex-accent rounded-lg text-sm font-medium
            hover:bg-codex-accent-hover transition-colors disabled:opacity-50;
+    color: var(--codex-bg);
   }
   .btn-ghost {
     @apply px-3 py-1.5 text-codex-muted rounded-lg text-sm
@@ -118,7 +124,9 @@
   .composer-surface {
     background: var(--codex-composer-surface, var(--codex-composer-bar));
     border: 1px solid var(--codex-border);
-    box-shadow: 0 18px 54px rgba(0, 0, 0, 0.08);
+    box-shadow:
+      0 12px 40px rgba(0, 0, 0, 0.09),
+      0 0 0 1px rgba(0, 0, 0, 0.02);
   }
 
   [data-theme='dark'] .composer-surface {
@@ -376,4 +384,150 @@
 
 .monaco-menu .keybinding {
   font-size: 11px;
+}
+
+/* ═══════════ 设置页共享骨架（单一来源，各面板不再复制本地副本）═══════════
+ * 视觉规则：
+ * - 卡片/分组  rounded-xl + 柔边框(--codex-border-soft) + 微影(--codex-shadow-card)
+ * - 输入控件  rounded-[10px] + 内嵌底(--codex-inset) + accent 聚焦环
+ * - 字阶      28(页) / 15(节) / 14(行标题) / 13(正文·控件) / 12(辅助) / 11(微注)
+ * - 强调色    只用于选中态与主按钮；状态色低饱和点到为止
+ * 作用域限定 .settings-panel，不影响其它页面。 */
+@layer components {
+  .settings-panel {
+    @apply w-full;
+  }
+  .settings-panel .panel-header {
+    @apply mb-8 flex items-start justify-between gap-4;
+  }
+  .settings-panel .panel-title {
+    @apply text-[28px] font-semibold tracking-tight text-codex-text;
+  }
+  .settings-panel > .panel-title {
+    @apply mb-8;
+  }
+  .settings-panel .panel-header .panel-title {
+    @apply mb-1;
+  }
+  .settings-panel .panel-desc {
+    @apply text-[13px] leading-relaxed text-codex-muted;
+  }
+  .settings-panel .settings-section {
+    @apply mb-10;
+  }
+  .settings-panel .section-heading-row {
+    @apply mb-4 flex items-start justify-between gap-4;
+  }
+  .settings-panel .section-title {
+    @apply mb-1 text-[15px] font-semibold text-codex-text;
+  }
+  .settings-panel .section-desc {
+    @apply mb-4 text-[13px] leading-relaxed text-codex-muted;
+  }
+  .settings-panel .settings-group {
+    @apply overflow-hidden rounded-xl border bg-codex-bg;
+    border-color: var(--codex-border-soft);
+    box-shadow: var(--codex-shadow-card);
+  }
+  .settings-panel .settings-row {
+    @apply flex items-center justify-between gap-6 px-4 py-3.5;
+  }
+  .settings-panel .settings-row + .settings-row {
+    border-top: 1px solid color-mix(in srgb, var(--codex-border) 70%, transparent);
+  }
+  .settings-panel .row-text {
+    @apply min-w-0 flex-1 pr-4;
+  }
+  .settings-panel .row-title {
+    @apply text-[14px] font-medium text-codex-text;
+  }
+  .settings-panel .row-desc {
+    @apply mt-1 text-[12px] leading-relaxed text-codex-muted;
+  }
+  .settings-panel .row-link {
+    @apply text-codex-accent hover:underline;
+  }
+  .settings-panel .select-wrap {
+    @apply shrink-0;
+  }
+  .settings-panel .select-inner {
+    @apply relative flex items-center;
+  }
+  .settings-panel .select-chevron {
+    @apply pointer-events-none absolute right-2.5 text-codex-muted;
+  }
+  .settings-panel .settings-select {
+    @apply min-w-[148px] cursor-pointer appearance-none rounded-[10px] border border-codex-border
+           py-2 pl-3 pr-8 text-[13px] text-codex-text outline-none transition-colors;
+    background-color: var(--codex-inset);
+  }
+  .settings-panel .settings-input {
+    @apply min-w-[260px] max-w-[360px] rounded-[10px] border border-codex-border px-3 py-2
+           text-[13px] text-codex-text outline-none transition-colors placeholder:text-codex-muted;
+    background-color: var(--codex-inset);
+  }
+  .settings-panel .number-input {
+    @apply w-28 shrink-0 rounded-[10px] border border-codex-border px-3 py-2 text-right
+           text-[13px] text-codex-text outline-none transition-colors tabular-nums;
+    background-color: var(--codex-inset);
+  }
+  .settings-panel .field-label {
+    @apply mb-1.5 block text-[12px] font-medium text-codex-text-secondary;
+  }
+  .settings-panel .field-input {
+    @apply w-full rounded-[10px] border border-codex-border px-3 py-2 text-[13px]
+           text-codex-text outline-none transition-colors placeholder:text-codex-muted;
+    background-color: var(--codex-inset);
+  }
+  .settings-panel .field-hint {
+    @apply mt-1.5 text-[11px] text-codex-muted;
+  }
+  .settings-panel .textarea-field {
+    @apply min-h-[120px] w-full resize-y rounded-[10px] border border-codex-border px-3 py-2.5
+           text-[13px] leading-relaxed text-codex-text outline-none transition-colors placeholder:text-codex-muted;
+    background-color: var(--codex-inset);
+  }
+  .settings-panel .settings-select:focus,
+  .settings-panel .settings-input:focus,
+  .settings-panel .number-input:focus,
+  .settings-panel .field-input:focus,
+  .settings-panel .textarea-field:focus {
+    border-color: color-mix(in srgb, var(--codex-accent) 55%, var(--codex-border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--codex-accent) 10%, transparent);
+  }
+  .settings-panel .settings-input:disabled,
+  .settings-panel .field-input:disabled,
+  .settings-panel .settings-select:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .settings-panel .save-btn {
+    @apply shrink-0 cursor-not-allowed rounded-[10px] bg-codex-hover px-4 py-1.5
+           text-[13px] font-medium text-codex-muted transition-colors;
+  }
+  .settings-panel .save-btn.is-enabled {
+    @apply cursor-pointer bg-codex-accent hover:opacity-90;
+    color: var(--codex-bg);
+  }
+  .settings-panel .save-btn:disabled {
+    @apply cursor-wait opacity-70;
+  }
+  .settings-panel .save-btn.is-saved {
+    @apply cursor-default bg-emerald-500 text-white;
+  }
+  .settings-panel .mini-action {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-codex-border bg-codex-bg
+           px-2.5 py-1 text-[11.5px] font-medium text-codex-text-secondary transition-colors
+           hover:border-codex-border-hover hover:text-codex-text
+           disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .settings-panel .icon-btn {
+    @apply inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg text-codex-muted
+           transition-colors hover:bg-codex-hover hover:text-codex-text;
+  }
+  .settings-panel .icon-btn.danger:hover {
+    @apply text-red-500;
+  }
+  .settings-panel .icon-btn:disabled {
+    @apply cursor-not-allowed opacity-40 hover:bg-transparent hover:text-codex-muted;
+  }
 }

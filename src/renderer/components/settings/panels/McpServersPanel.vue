@@ -190,18 +190,6 @@ function getTestLabel(id: string): string {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-header {
-  @apply flex items-start justify-between gap-4 mb-8;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text tracking-tight mb-1;
-}
-.panel-desc {
-  @apply text-[13px] text-codex-muted leading-relaxed;
-}
 .desc-link {
   @apply text-codex-accent hover:underline;
 }
@@ -215,21 +203,12 @@ function getTestLabel(id: string): string {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-.settings-section {
-  @apply mb-8;
-}
 .section-header {
   @apply flex items-center justify-between mb-3;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text;
 }
 .add-btn {
   @apply flex items-center gap-1.5 px-3 py-1.5 text-[13px] rounded-lg border border-codex-border
          bg-codex-hover hover:bg-codex-bg transition-colors;
-}
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
 }
 .server-row {
   @apply flex items-center justify-between gap-4 px-4 py-3.5;
@@ -251,12 +230,6 @@ function getTestLabel(id: string): string {
 }
 .test-status.is-error {
   @apply bg-red-50 text-red-600;
-}
-.icon-btn {
-  @apply p-1.5 rounded-lg text-codex-muted hover:bg-codex-hover hover:text-codex-text transition-colors;
-}
-.icon-btn:disabled {
-  @apply opacity-50 cursor-not-allowed;
 }
 .plugin-row {
   @apply px-4 py-3.5 text-[14px] text-codex-text;

@@ -204,24 +204,12 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
 .panel-heading {
   @apply mb-8 flex items-start justify-between gap-4;
-}
-.panel-title {
-  @apply text-[28px] font-semibold tracking-tight text-codex-text;
 }
 .panel-desc,
 .empty {
   @apply mt-2 text-sm leading-6 text-codex-muted;
-}
-.section-title {
-  @apply text-base font-semibold text-codex-text;
-}
-.settings-section {
-  @apply mb-10;
 }
 .form-error {
   @apply mb-4 text-sm text-red-500;

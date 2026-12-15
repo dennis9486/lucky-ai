@@ -162,12 +162,6 @@ async function recordShortcut(event: KeyboardEvent, id: string): Promise<void> {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-6 tracking-tight;
-}
 .search-wrap {
   @apply relative mb-5;
 }
@@ -224,8 +218,10 @@ async function recordShortcut(event: KeyboardEvent, id: string): Promise<void> {
   @apply opacity-40 cursor-not-allowed;
 }
 .recording-btn {
-  @apply rounded-md border border-codex-accent px-3 py-1.5 text-[12px] text-codex-text
-         bg-codex-hover outline-none min-w-[180px] text-left;
+  @apply min-w-[180px] rounded-[10px] border px-3 py-1.5 text-left text-[12px] text-codex-text outline-none;
+  border-color: color-mix(in srgb, var(--codex-accent) 55%, var(--codex-border));
+  background-color: var(--codex-inset);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--codex-accent) 10%, transparent);
 }
 .empty-row {
   @apply px-4 py-8 text-center text-[13px] text-codex-muted;

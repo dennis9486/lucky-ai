@@ -270,8 +270,11 @@ function selectTab(id: SettingsTabId): void {
          hover:bg-codex-sidebar-hover transition-colors w-full text-left text-codex-text;
 }
 
+/* 选中态 = 反色胶囊,与主侧栏一致 */
 .nav-item.is-active {
-  @apply bg-codex-sidebar-hover font-medium text-codex-text;
+  @apply font-medium;
+  background: var(--codex-text);
+  color: var(--codex-bg);
 }
 
 .nav-icon {
@@ -279,7 +282,7 @@ function selectTab(id: SettingsTabId): void {
 }
 
 .nav-item.is-active .nav-icon {
-  @apply text-codex-text;
+  color: var(--codex-bg);
 }
 
 .nav-label {

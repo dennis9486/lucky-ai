@@ -316,29 +316,14 @@ async function setBrowserHomepage(raw: string): Promise<void> {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-8 tracking-tight;
-}
-.settings-section {
-  @apply mb-10;
-}
 .work-mode-section {
   @apply mb-9;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text mb-1;
-}
-.section-desc {
-  @apply text-[13px] text-codex-muted mb-4 leading-relaxed;
 }
 .work-mode-grid {
   @apply grid grid-cols-2 gap-3;
 }
 .work-mode-card {
-  @apply flex min-h-[74px] items-center gap-4 rounded-lg border border-codex-border bg-codex-bg
+  @apply flex min-h-[74px] items-center gap-4 rounded-xl border border-codex-border bg-codex-bg
          px-5 py-4 text-left outline-none transition-colors;
 }
 .work-mode-card:hover {
@@ -347,8 +332,11 @@ async function setBrowserHomepage(raw: string): Promise<void> {
 .work-mode-card:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--codex-accent) 34%, transparent);
 }
+/* 选中态统一语言：淡 accent 光环（与模型提供商卡的默认态一致） */
 .work-mode-card.active {
-  @apply border-transparent bg-codex-hover;
+  border-color: color-mix(in srgb, var(--codex-accent) 45%, var(--codex-border));
+  background-color: color-mix(in srgb, var(--codex-accent) 4%, var(--codex-bg));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--codex-accent) 18%, transparent);
 }
 .work-mode-icon {
   @apply shrink-0 text-codex-text;
@@ -371,55 +359,11 @@ async function setBrowserHomepage(raw: string): Promise<void> {
 }
 .work-mode-card.active .work-mode-radio::after {
   content: '';
-  @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white;
-}
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
-}
-.settings-row {
-  @apply flex items-center justify-between gap-6 px-4 py-[15px];
-}
-.settings-row + .settings-row {
-  @apply border-t border-codex-border;
+  @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full;
+  background: var(--codex-bg);
 }
 .settings-row.row-compact {
   @apply py-3.5;
-}
-.row-text {
-  @apply flex-1 min-w-0 pr-4;
-}
-.row-title {
-  @apply text-[14px] font-medium text-codex-text;
-}
-.row-desc {
-  @apply text-[12px] text-codex-muted mt-1 leading-relaxed;
-}
-.row-link {
-  @apply text-codex-accent hover:underline;
-}
-.select-wrap {
-  @apply shrink-0;
-}
-.select-inner {
-  @apply relative flex items-center;
-}
-.settings-select {
-  @apply appearance-none pl-3 pr-8 py-2 text-[13px] text-codex-text min-w-[148px]
-         bg-codex-hover border border-codex-border rounded-[10px] cursor-pointer outline-none;
-}
-.settings-select:focus {
-  border-color: var(--codex-accent);
-}
-.settings-input {
-  @apply min-w-[260px] max-w-[360px] rounded-[10px] border border-codex-border bg-codex-hover
-         px-3 py-2 text-[13px] text-codex-text outline-none placeholder:text-codex-muted;
-}
-.settings-input:focus {
-  border-color: var(--codex-accent);
-  background: var(--codex-bg);
-}
-.select-chevron {
-  @apply absolute right-2.5 top-1/2 -translate-y-1/2 text-codex-muted pointer-events-none;
 }
 @media (max-width: 860px) {
   .work-mode-grid {

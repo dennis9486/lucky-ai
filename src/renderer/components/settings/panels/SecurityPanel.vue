@@ -130,36 +130,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-8 tracking-tight;
-}
-.settings-section {
-  @apply mb-10;
-}
-.section-title {
-  @apply text-[15px] font-semibold text-codex-text mb-1;
-}
-.section-desc {
-  @apply text-[13px] text-codex-muted mb-4 leading-relaxed;
-}
-.settings-group {
-  @apply rounded-xl border border-codex-border overflow-hidden bg-codex-bg;
-}
-.settings-row {
-  @apply flex items-center justify-between gap-6 px-4 py-[15px];
-}
-.row-text {
-  @apply flex-1 min-w-0 pr-4;
-}
-.row-title {
-  @apply text-[14px] font-medium text-codex-text;
-}
-.row-desc {
-  @apply text-[12px] text-codex-muted mt-1 leading-relaxed;
-}
 .image-input {
   @apply h-8 w-[200px] shrink-0 rounded-lg border border-codex-border bg-codex-bg px-2.5 text-[13px] text-codex-text outline-none focus:border-codex-border-hover;
 }

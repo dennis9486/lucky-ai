@@ -126,7 +126,7 @@ function onKeydown(event: KeyboardEvent): void {
   @apply mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-codex-muted;
 }
 .dialog-input {
-  @apply mt-5 min-h-[150px] w-full resize-y rounded-[12px] border border-codex-border bg-codex-hover
+  @apply mt-5 min-h-[150px] w-full resize-y rounded-[10px] border border-codex-border bg-[var(--codex-inset)]
          px-3 py-2 text-[13px] leading-relaxed text-codex-text outline-none
          placeholder:text-codex-muted focus:border-codex-text;
 }

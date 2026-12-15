@@ -102,10 +102,13 @@ function handleContinue(): void {
   @apply mt-2 text-[12px] font-medium text-codex-text-secondary;
 }
 .field-input {
-  @apply h-10 w-full rounded-xl border border-codex-border bg-codex-bg px-3 text-[14px] text-codex-text
-         outline-none transition-[border-color,box-shadow] placeholder:text-codex-muted
-         focus:border-codex-border-hover;
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--codex-text) 4%, transparent);
+  @apply h-10 w-full rounded-xl border border-codex-border px-3 text-[14px] text-codex-text
+         outline-none transition-[border-color,box-shadow] placeholder:text-codex-muted;
+  background-color: var(--codex-inset);
+}
+.field-input:focus {
+  border-color: color-mix(in srgb, var(--codex-accent) 55%, var(--codex-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--codex-accent) 10%, transparent);
 }
 .btn-primary {
   @apply mt-4 h-11 rounded-full bg-codex-text text-codex-bg text-[14px] font-medium

@@ -100,25 +100,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.settings-panel {
-  max-width: 720px;
-  padding: 4px 2px 40px;
-}
-.panel-title {
-  margin: 0 0 18px;
-  font-size: 20px;
-  font-weight: 680;
-  color: var(--codex-text, #1a1a1a);
-}
-.settings-section {
-  margin-bottom: 26px;
-}
-.section-title {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 620;
-  color: var(--codex-text, #1a1a1a);
-}
 .about-head {
   display: flex;
   align-items: center;
@@ -148,32 +129,6 @@ onMounted(async () => {
   color: var(--codex-muted, #8a8a8a);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-}
-.settings-group {
-  border: 1px solid var(--codex-border, #e5e5e5);
-  border-radius: 12px;
-  background: var(--codex-bg, #fff);
-}
-.settings-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 13px 14px;
-}
-.row-text {
-  min-width: 0;
-}
-.row-title {
-  font-size: 13px;
-  font-weight: 560;
-  color: var(--codex-text, #1a1a1a);
-}
-.row-desc {
-  margin-top: 3px;
-  color: var(--codex-muted, #8a8a8a);
-  font-size: 12px;
-  line-height: 1.45;
 }
 .row-status {
   display: inline-flex;
@@ -218,8 +173,8 @@ onMounted(async () => {
 }
 .about-btn.is-primary {
   border-color: transparent;
-  background: var(--codex-accent, #2563eb);
-  color: #fff;
+  background: var(--codex-accent);
+  color: var(--codex-bg);
 }
 .about-btn.is-primary:hover:not(:disabled) {
   background: var(--codex-accent, #2563eb);

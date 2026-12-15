@@ -133,15 +133,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.settings-panel {
-  @apply w-full;
-}
-.panel-title {
-  @apply text-[28px] font-semibold text-codex-text mb-3 tracking-tight;
-}
-.panel-desc {
-  @apply text-[13px] text-codex-muted mb-6 leading-relaxed;
-}
 .profile-card {
   @apply mb-4 flex items-center gap-4 rounded-xl border border-codex-border bg-codex-bg p-4;
 }

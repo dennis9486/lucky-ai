@@ -136,7 +136,9 @@ onMounted(() => { void refreshGit() })
   @apply flex items-center gap-1.5 text-[12px] font-medium text-codex-text-secondary;
 }
 .info-card {
-  @apply rounded-xl border border-codex-border bg-codex-sidebar px-3 py-2.5;
+  @apply rounded-xl border px-3 py-2.5;
+  border-color: var(--codex-border-soft);
+  background-color: var(--codex-inset);
 }
 .info-main {
   @apply truncate text-[13px] font-medium text-codex-text;

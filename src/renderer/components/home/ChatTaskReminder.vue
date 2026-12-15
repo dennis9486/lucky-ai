@@ -130,18 +130,18 @@ function formatTime(value: number | null): string {
 
 <style scoped>
 .task-reminder {
-  /* 提醒卡的暖橙强调色：收口为单一来源，避免同一色值在本组件内重复书写。 */
-  --reminder-accent: #b45a13;
-  --reminder-accent-strong: #a84d08;
-  @apply flex items-center gap-3 rounded-[18px] border px-4 py-3 text-codex-text shadow-sm;
-  border-color: color-mix(in srgb, var(--reminder-accent) 22%, var(--codex-border));
-  background: color-mix(in srgb, var(--reminder-accent) 5%, var(--codex-bg));
+  /* 纯粹黑白语言：中性卡片,琥珀只留在小图标上做状态轻提示 */
+  --reminder-status: #d97706;
+  @apply flex items-center gap-3 rounded-2xl border px-4 py-3 text-codex-text;
+  border-color: var(--codex-border-soft);
+  background: var(--codex-bg);
+  box-shadow: var(--codex-shadow-card);
 }
 .reminder-icon {
   @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full;
-  color: var(--reminder-accent);
-  background: color-mix(in srgb, var(--reminder-accent) 8%, var(--codex-bg));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--reminder-accent) 18%, transparent);
+  color: var(--reminder-status);
+  background: var(--codex-inset);
+  box-shadow: inset 0 0 0 1px var(--codex-border-soft);
 }
 .reminder-main {
   @apply min-w-0 flex-1;
@@ -150,8 +150,7 @@ function formatTime(value: number | null): string {
   @apply flex items-center gap-2 min-w-0;
 }
 .reminder-kicker {
-  @apply shrink-0 text-[12px] font-semibold;
-  color: var(--reminder-accent);
+  @apply shrink-0 text-[12px] font-semibold text-codex-muted;
 }
 .reminder-title {
   @apply truncate text-[14px] font-semibold text-codex-text;
@@ -168,25 +167,26 @@ function formatTime(value: number | null): string {
   @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 .run-btn {
-  @apply border px-3;
-  color: var(--reminder-accent-strong);
-  border-color: color-mix(in srgb, var(--reminder-accent) 26%, var(--codex-border));
-  background: var(--codex-bg);
+  @apply rounded-full px-3.5;
+  background: var(--codex-text);
+  color: var(--codex-bg);
 }
-.run-btn:hover {
-  background: color-mix(in srgb, var(--reminder-accent) 8%, var(--codex-bg));
+.run-btn:hover:not(:disabled) {
+  opacity: 0.9;
 }
 .snooze-control {
-  @apply flex items-center gap-1 rounded-[11px] border px-1.5 py-1;
-  border-color: color-mix(in srgb, var(--reminder-accent) 18%, var(--codex-border));
-  background: var(--codex-bg);
+  @apply flex h-9 items-center gap-1 rounded-full border px-1.5;
+  border-color: var(--codex-border);
+  background: var(--codex-inset);
 }
 .snooze-control select,
 .time-input {
   @apply h-7 rounded-[8px] border-0 bg-transparent px-2 text-[12px] font-medium text-codex-text outline-none;
 }
 .time-input {
-  @apply w-[92px] bg-codex-hover;
+  @apply w-[92px];
+  background: var(--codex-hover);
+  border-radius: 999px;
 }
 .snooze-btn {
   @apply px-2.5 text-codex-muted hover:bg-codex-hover hover:text-codex-text;

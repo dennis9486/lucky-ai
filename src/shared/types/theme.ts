@@ -33,20 +33,24 @@ export const DEFAULT_UI_FONT =
 export const DEFAULT_CODE_FONT =
   'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
 
+/**
+ * 2026-12 全新视觉:default = 「纯粹黑白」(纯白底/近黑文字/黑为唯一强调,暗色同配方反转);
+ * codex = 旧版经典蓝,保留为可选怀旧预设。
+ */
 export const THEME_PRESETS: Record<ThemePreset, { light: ThemePalette; dark: ThemePalette }> = {
   default: {
     light: {
-      accent: '#2563eb',
+      accent: '#0f0f0f',
       background: '#ffffff',
-      foreground: '#1a1a1a',
-      contrast: 42,
+      foreground: '#0f0f0f',
+      contrast: 45,
       translucentSidebar: true
     },
     dark: {
-      accent: '#0ea5e9',
-      background: '#141414',
-      foreground: '#ececec',
-      contrast: 68,
+      accent: '#f5f5f5',
+      background: '#0a0a0a',
+      foreground: '#f5f5f5',
+      contrast: 52,
       translucentSidebar: true
     }
   },
@@ -68,11 +72,22 @@ export const THEME_PRESETS: Record<ThemePreset, { light: ThemePalette; dark: The
   }
 }
 
+/**
+ * 历史默认调色板:用户若从未自定义(存的就是这些旧预设值),升级后自动迁移到新默认;
+ * 主动改过颜色的用户不受影响。
+ */
+export const LEGACY_PRESET_PALETTES: ReadonlyArray<Pick<ThemePalette, 'accent' | 'background' | 'foreground' | 'contrast'>> = [
+  { accent: '#2563eb', background: '#ffffff', foreground: '#1a1a1a', contrast: 42 },
+  { accent: '#0ea5e9', background: '#141414', foreground: '#ececec', contrast: 68 },
+  { accent: '#339cff', background: '#ffffff', foreground: '#1a1a1a', contrast: 45 },
+  { accent: '#339cff', background: '#0d0d0d', foreground: '#ececec', contrast: 60 }
+]
+
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   mode: 'system',
-  preset: 'codex',
-  light: { ...THEME_PRESETS.codex.light },
-  dark: { ...THEME_PRESETS.codex.dark },
+  preset: 'default',
+  light: { ...THEME_PRESETS.default.light },
+  dark: { ...THEME_PRESETS.default.dark },
   uiFont: DEFAULT_UI_FONT,
   codeFont: DEFAULT_CODE_FONT,
   uiFontSize: 14,

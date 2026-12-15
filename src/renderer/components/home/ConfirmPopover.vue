@@ -95,7 +95,7 @@ defineExpose({ approve, reject })
 }
 
 .btn-confirm {
-  @apply rounded-lg bg-codex-text px-3 py-1.5 text-[12px] font-medium text-white
+  @apply rounded-lg bg-codex-text px-3 py-1.5 text-[12px] font-medium text-codex-bg
          transition-opacity hover:opacity-90;
 }
 

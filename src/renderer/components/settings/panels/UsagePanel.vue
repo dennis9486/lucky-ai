@@ -136,13 +136,18 @@ onMounted(refresh)
          disabled:cursor-not-allowed disabled:opacity-45;
 }
 .usage-error {
-  @apply mt-2 rounded-md bg-red-50 px-3 py-2 text-[12px] font-medium text-red-600;
+  @apply mt-2 rounded-[10px] border px-3 py-2 text-[12px] font-medium;
+  color: #b42318;
+  border-color: color-mix(in srgb, #d92d20 20%, var(--codex-border));
+  background: color-mix(in srgb, #d92d20 3%, var(--codex-bg));
 }
 .usage-cards {
   @apply grid grid-cols-3 gap-3;
 }
 .usage-card {
-  @apply rounded-lg border border-codex-border bg-codex-bg px-4 py-3;
+  @apply rounded-xl border bg-codex-bg px-4 py-3;
+  border-color: var(--codex-border-soft);
+  box-shadow: var(--codex-shadow-card);
 }
 .usage-card-value {
   @apply text-[20px] font-bold text-codex-text;
@@ -151,13 +156,16 @@ onMounted(refresh)
   @apply mt-0.5 text-[12px] font-medium text-codex-text-secondary;
 }
 .usage-chart {
-  @apply flex h-28 items-end gap-[2px] rounded-lg border border-codex-border bg-codex-bg p-2;
+  @apply flex h-28 items-end gap-[2px] rounded-xl border bg-codex-bg p-2;
+  border-color: var(--codex-border-soft);
+  box-shadow: var(--codex-shadow-card);
 }
 .usage-bar-col {
   @apply flex h-full flex-1 items-end;
 }
 .usage-bar {
-  @apply w-full rounded-sm bg-[#3f87b8] transition-[height];
+  @apply w-full rounded-sm transition-[height];
+  background: color-mix(in srgb, var(--codex-accent) 72%, var(--codex-bg));
 }
 .usage-bar.is-empty {
   @apply bg-codex-border;
@@ -166,7 +174,9 @@ onMounted(refresh)
   @apply mt-1 flex justify-between text-[11px] text-codex-muted;
 }
 .usage-table {
-  @apply overflow-x-auto overflow-y-hidden rounded-lg border border-codex-border;
+  @apply overflow-x-auto overflow-y-hidden rounded-xl border;
+  border-color: var(--codex-border-soft);
+  box-shadow: var(--codex-shadow-card);
 }
 .usage-row {
   @apply grid min-w-[560px] items-center gap-4 px-3 py-2 text-[12.5px] text-codex-text;

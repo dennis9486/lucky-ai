@@ -776,7 +776,7 @@ watch(
   @apply border-amber-900/40 bg-amber-950/30 text-amber-200;
 }
 .continue-btn {
-  @apply rounded-lg bg-codex-text px-3 py-1 text-[12px] font-medium text-white hover:opacity-90;
+  @apply rounded-lg bg-codex-text px-3 py-1 text-[12px] font-medium text-codex-bg hover:opacity-90;
 }
 .composer-input-wrap {
   position: relative;

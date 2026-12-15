@@ -197,8 +197,14 @@ const isEmpty = computed(() => !props.source.trim())
   @apply my-0;
 }
 :deep(.markdown-inner a) {
-  @apply text-codex-accent no-underline hover:text-codex-accent-hover hover:underline;
+  @apply text-codex-text underline underline-offset-[3px];
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--codex-text) 32%, transparent);
   overflow-wrap: anywhere;
+  transition: text-decoration-color 0.15s ease;
+}
+:deep(.markdown-inner a:hover) {
+  text-decoration-color: var(--codex-text);
 }
 :deep(.markdown-inner hr) {
   @apply my-5 h-px border-0;

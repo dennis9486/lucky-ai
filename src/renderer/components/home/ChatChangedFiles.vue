@@ -323,18 +323,14 @@ function commandStatusLabel(status: ToolCallStatus): string {
 </template>
 
 <style scoped>
+/* 纯粹黑白语言:中性细线卡,成功/告警只体现在左侧小图标与计数小胶囊上 */
 .chat-run-summary {
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--codex-border, #dedede);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--codex-bg, #fff) 96%, var(--codex-hover, #f2f2f2));
-}
-.chat-run-summary.is-success {
-  border-color: color-mix(in srgb, #079455 26%, var(--codex-border, #dedede));
-}
-.chat-run-summary.is-warning {
-  border-color: color-mix(in srgb, #d97706 32%, var(--codex-border, #dedede));
+  border: 1px solid var(--codex-border-soft);
+  border-radius: 12px;
+  background: var(--codex-bg);
+  box-shadow: var(--codex-shadow-card);
 }
 .summary-head {
   display: flex;

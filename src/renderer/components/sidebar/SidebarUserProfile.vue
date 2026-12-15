@@ -57,7 +57,7 @@ function toggleMenu(): void {
          hover:bg-codex-sidebar-hover transition-colors text-left;
 }
 .avatar {
-  @apply w-8 h-8 rounded-full bg-violet-500 text-white text-sm font-semibold
+  @apply w-8 h-8 rounded-full bg-codex-text text-codex-bg text-sm font-semibold
          flex items-center justify-center shrink-0;
 }
 .info {
