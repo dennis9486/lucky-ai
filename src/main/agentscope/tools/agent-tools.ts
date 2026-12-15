@@ -4,8 +4,57 @@ import { saveSkill } from '../learned-skills.js'
 import { runSubagents } from '../subagent-runner.js'
 import { runParallelTasks } from '../parallel-tasks.js'
 import { getTurnAbortSignal } from '../abort-signal.js'
+import { normalizeAgentPlan, readConversationPlan, setConversationPlan, type PlanToolInput } from '../agent-plan.js'
 
-/** Agent 自我扩展工具群：并行子代理（只读/可写）与技能沉淀 */
+/** Agent 自我扩展工具群：结构化任务计划、并行子代理（只读/可写）与技能沉淀 */
+
+/**
+ * UpdatePlan：维护一份可见的结构化任务计划(TODO),驱动 Deep Agent 自主执行。
+ * 每次传整份当前 TODO(含每步状态),计划经 agent-plan 仓推给 UI 的 PlanTracker。
+ * 纯规划、无副作用,因此从不要求用户确认。
+ */
+export function createUpdatePlanTool(conversationKey?: string): Tool {
+  return {
+    name: 'UpdatePlan',
+    description: `Maintain a visible task plan (TODO list) for the current multi-step task — this is how you plan and track autonomous execution.
+Call it FIRST for any non-trivial task (3+ steps, implement/refactor/debug/migrate/multi-file), then call it again to update progress.
+Always resend the WHOLE ordered list each time. Keep exactly one step "running" at a time; mark steps "done" as you finish them; add or revise steps when reality differs.
+Skip it for trivial single-step requests and plain questions — do not over-plan.
+Input: { "title"?: string, "steps": Array<{ "text": string, "status": "pending"|"running"|"done"|"skipped" }> }.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', description: 'Short task title' },
+        steps: {
+          type: 'array',
+          description: 'The full ordered TODO list; resend it entirely on every call, updating statuses.',
+          items: {
+            type: 'object',
+            properties: {
+              text: { type: 'string', description: 'What this step does (one concise line)' },
+              status: {
+                type: 'string',
+                enum: ['pending', 'running', 'done', 'skipped'],
+                description: 'pending | running (at most one) | done | skipped'
+              }
+            },
+            required: ['text']
+          }
+        }
+      },
+      required: ['steps']
+    },
+    requireUserConfirm: false,
+    async call(input: PlanToolInput): Promise<string> {
+      const prevId = conversationKey ? readConversationPlan(conversationKey)?.plan.id : undefined
+      const plan = normalizeAgentPlan(input, prevId)
+      if (conversationKey) setConversationPlan(conversationKey, plan)
+      const done = plan.steps.filter((step) => step.status === 'done').length
+      const running = plan.steps.filter((step) => step.status === 'running').length
+      return `Plan updated: ${plan.steps.length} step(s), ${done} done, ${running} in progress.`
+    }
+  }
+}
 
 export function createRunParallelTasksTool(requireUserConfirm: boolean, conversationKey?: string): Tool {
   return {

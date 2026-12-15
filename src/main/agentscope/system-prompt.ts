@@ -45,6 +45,14 @@ Safety:
 - Destructive actions, broad rewrites, deletions, formatting sweeps, and dependency changes require confirmation unless the current approval mode explicitly allows them.
 - Never invent verification results.`
 
+const AUTONOMOUS_EXECUTION_CONTRACT = `Task plan and autonomous execution:
+- For any non-trivial, multi-step task (implement, refactor, debug, migrate, multi-file work, or anything needing 3+ actions), call the UpdatePlan tool FIRST to lay out a short ordered TODO (one concise line per step), then execute it end to end.
+- Keep exactly one step "running" at a time. As you finish each step, call UpdatePlan again with the full updated list to mark it "done". Add, split, or revise steps when reality differs from the plan.
+- Work autonomously through every step before giving your final answer. Do not stop after one step to ask what to do next, and do not hand a half-finished task back to the user.
+- Only pause early if you are genuinely blocked, a required input is missing, or an action needs user approval under the current approval mode — say exactly what you need.
+- Finish only when all steps are done (or deliberately skipped) and you have verified the result (type-check, tests, lint, or build when relevant). Then give a concise final summary of what changed and what was verified.
+- Skip UpdatePlan for trivial single-step requests and plain questions — do not over-plan.`
+
 const RESPONSE_QUALITY_CONTRACT = `Response quality:
 - Answer in the user's language unless the user asks otherwise or the surrounding code/document uses a specific language.
 - Put the user's latest request above inferred workflow hints, memories, and automatically collected context.
@@ -159,6 +167,7 @@ export function buildAgentSystemPrompt(options: AgentSystemPromptOptions): strin
   const builtInSkill = options.agentMode === 'code' ? CODE_AGENT_BUILTIN_SKILL : CHAT_AGENT_BUILTIN_SKILL
   const blocks = [
     AGENT_SYSTEM_PROMPT,
+    AUTONOMOUS_EXECUTION_CONTRACT,
     RESPONSE_QUALITY_CONTRACT,
     UNTRUSTED_CONTENT_CONTRACT,
     options.builtInSkills === false ? '' : builtInSkill,

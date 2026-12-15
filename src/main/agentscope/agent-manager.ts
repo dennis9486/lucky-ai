@@ -38,6 +38,7 @@ import type { AgentImageAttachment, AgentScopeEvent, AgentConfirmRequest, AgentS
 import { createLogger } from '../../shared/utils/log.js'
 import { createChatModel } from './model-factory.js'
 import { clearTurnAbortSignal, getTurnAbortSignal, setTurnAbortSignal } from './abort-signal.js'
+import { clearConversationPlan, readConversationPlan } from './agent-plan.js'
 import { clearFileReads } from './file-read-tracker.js'
 import { clearTurnToolExecutions } from './tool-idempotency.js'
 import { clearActiveTurnId, setActiveTurnId } from './tool-turn-context.js'
@@ -510,6 +511,8 @@ export class AgentScopeManager {
 
       let textChars = 0
       let executionStarted = false
+      // 结构化任务计划已推给 UI 的版本号：仓里版本更新时才发 agent_plan 事件
+      let lastPlanVersion = 0
       // 工具调用链埋点：id → { name, startedAt }（tool_result_end 事件不带名字）
       const toolCallMeta = new Map<string, { name: string; startedAt: number }>()
 
@@ -574,6 +577,15 @@ export class AgentScopeManager {
               })
             }
             yield mapped
+
+            // Deep Agent：UpdatePlan 工具落库后,把结构化 TODO 作为 agent_plan 事件推给 PlanTracker
+            if (mapped.type === 'tool_result_end') {
+              const planEntry = readConversationPlan(conversationKey)
+              if (planEntry && planEntry.version !== lastPlanVersion) {
+                lastPlanVersion = planEntry.version
+                yield { type: 'agent_plan', sessionId, plan: planEntry.plan }
+              }
+            }
           }
 
           if (event.type === EventType.REPLY_END) {
@@ -662,6 +674,7 @@ export class AgentScopeManager {
     }
     deleteAgentContext(conversationKey)
     clearFileReads(conversationKey)
+    clearConversationPlan(conversationKey)
     logger.info('conversation context reset', { conversationKey, hadCachedAgent: Boolean(cached) })
   }
 

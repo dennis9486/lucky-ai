@@ -40,7 +40,7 @@ import {
 } from './tools/browser-tools.js'
 import { createGitStatusTool, createGitDiffSummaryTool, createGitFileHunksTool } from './tools/git-tools.js'
 import { createCalcTool, createTimeTool, createGeneratePdfTool } from './tools/utility-tools.js'
-import { createLearnSkillTool, createRunParallelTasksTool, createRunSubagentsTool } from './tools/agent-tools.js'
+import { createLearnSkillTool, createRunParallelTasksTool, createRunSubagentsTool, createUpdatePlanTool } from './tools/agent-tools.js'
 import { createListScheduledTasksTool, createScheduledTaskTool } from './tools/scheduled-task-tools.js'
 
 /**
@@ -223,6 +223,8 @@ export async function createWorkspaceToolkit(options?: {
       createListScheduledTasksTool(shouldConfirmTool('ListScheduledTasks', approvalPolicy.readRequiresConfirm)),
       createScheduledTaskTool(shouldConfirmTool('CreateScheduledTask', approvalPolicy.writeRequiresConfirm)),
       createLearnSkillTool(shouldConfirmTool('CreateSkill', approvalPolicy.writeRequiresConfirm)),
+      // 结构化任务计划：纯规划无副作用,从不要求确认
+      createUpdatePlanTool(conversationKey),
       createRunSubagentsTool(shouldConfirmTool('RunSubagents', approvalPolicy.readRequiresConfirm), conversationKey),
       // 可写并行任务：改动最终经主 Agent 审阅 + git apply（Bash/HITL）落地，本身按写类工具管控
       createRunParallelTasksTool(shouldConfirmTool('RunParallelTasks', approvalPolicy.writeRequiresConfirm), conversationKey),

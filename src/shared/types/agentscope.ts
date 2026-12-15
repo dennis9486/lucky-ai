@@ -14,6 +14,7 @@ export type AgentScopeEventType =
   | 'require_confirm'
   | 'exceed_max_iters'
   | 'model_call_end'
+  | 'agent_plan'
   | 'error'
 
 export interface AgentScopeToolCallInfo {
@@ -39,6 +40,8 @@ export interface AgentScopeEvent {
   /** Token 用量 */
   inputTokens?: number
   outputTokens?: number
+  /** agent_plan 事件携带的结构化任务计划(Deep Agent TODO) */
+  plan?: import('./ai.js').AgentPlan
   error?: string
 }
 
