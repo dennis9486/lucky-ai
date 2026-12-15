@@ -110,9 +110,15 @@ export interface ChatMessageImage {
   previewUrl?: string
 }
 
+/** 回合非正常收尾的原因：用户中断 / 请求失败 / 达到步数上限（驱动气泡尾部的状态卡） */
+export type ChatStopReason = 'interrupted' | 'error' | 'max_steps'
+
 export interface ChatMessageMeta {
   streaming?: boolean
   incomplete?: boolean
+  stopReason?: ChatStopReason
+  /** 失败时的错误原文，状态卡内折叠展示（不再拼进消息正文） */
+  errorDetail?: string
   runSummary?: AgentRunSummary
   /** 该消息附带的图片附件（多模态发送时记录，用于气泡回显与持久化）。 */
   images?: ChatMessageImage[]

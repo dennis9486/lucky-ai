@@ -1,4 +1,5 @@
 import type { AgentMode, AgentScopeEvent, AgentTitleSummaryRequest } from '../../shared/types/agentscope.js'
+import type { AgentPlan } from '../../shared/types/ai.js'
 import type { AgentRuntimeEventSource } from '../../shared/types/agent-runtime.js'
 import type { ApprovalMode } from '../../shared/types/conversation.js'
 import type { IpcResult } from '../../shared/types/ipc.js'
@@ -27,6 +28,8 @@ export type AgentRunnerEvent =
     }
   | { type: 'tool_recovery'; id: string; previousId: string; attempt: number }
   | { type: 'tool_retry_mark'; id: string }
+  /** Deep Agent 结构化任务计划(UpdatePlan 工具驱动,权威计划) */
+  | { type: 'plan'; plan: AgentPlan }
   | {
       type: 'confirm_required'
       sessionId: string
@@ -271,6 +274,10 @@ export async function runAgentScope(userMessage: string, options: AgentRunnerOpt
             input: evt.inputTokens ?? 0,
             output: evt.outputTokens ?? 0
           })
+          break
+
+        case 'agent_plan':
+          if (evt.plan) options.onEvent({ type: 'plan', plan: evt.plan })
           break
 
         case 'reply_end':

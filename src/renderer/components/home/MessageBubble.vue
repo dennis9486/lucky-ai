@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Copy, Pencil, RotateCcw } from 'lucide-vue-next'
-import type { ChatMessageMeta, MessagePart } from '../../../shared/types/ai.js'
+import { ChevronDown, CircleAlert, CirclePause, Copy, Gauge, Pencil, RotateCcw } from 'lucide-vue-next'
+import type { ChatMessageMeta, ChatStopReason, MessagePart } from '../../../shared/types/ai.js'
 import { formatMessageTimestamp } from '../../utils/time.js'
 import { useChatStore } from '../../stores/chat.store.js'
 import { useUiStore } from '../../stores/ui.store.js'
@@ -31,7 +31,25 @@ const isUser = computed(() => props.role === 'user')
 const messageImages = computed(() => props.meta?.images ?? [])
 const hasParts = computed(() => !isUser.value && Array.isArray(props.parts) && props.parts.length > 0)
 const showMarkdownFallback = computed(() => !isUser.value && !hasParts.value && props.content.trim())
-const isIncomplete = computed(() => Boolean(props.meta?.incomplete))
+// ── 回合状态卡：中断/失败/步数上限收成一张克制的卡片,错误原文折叠进「详情」 ──
+const stopReason = computed<ChatStopReason | null>(() =>
+  props.meta?.stopReason ?? (props.meta?.incomplete ? 'interrupted' : null)
+)
+const showStopCard = computed(() => !isUser.value && stopReason.value !== null)
+const stopIcon = computed(() => {
+  if (stopReason.value === 'error') return CircleAlert
+  if (stopReason.value === 'max_steps') return Gauge
+  return CirclePause
+})
+const stopTitle = computed(() => {
+  switch (stopReason.value) {
+    case 'error': return t('chat.stopErrorTitle')
+    case 'max_steps': return t('chat.stopMaxStepsTitle')
+    default: return t('chat.incompleteLabel')
+  }
+})
+const stopHint = computed(() => (stopReason.value === 'max_steps' ? t('chat.maxStepsReached') : ''))
+const stopDetailOpen = ref(false)
 const runSummary = computed(() => props.meta?.runSummary)
 const showRunSummary = computed(() =>
   !isUser.value
@@ -83,14 +101,6 @@ function continueResponse(): void {
 
 <template>
   <div class="message-block" :class="{ 'is-user': isUser, 'is-assistant': !isUser }">
-    <div v-if="isIncomplete" class="incomplete-banner">
-      <span>{{ t('chat.incompleteLabel') }}</span>
-      <button type="button" class="continue-btn" @click="continueResponse">
-        <RotateCcw :size="12" />
-        {{ t('common.continue') }}
-      </button>
-    </div>
-
     <div v-if="isUser" class="user-message-stack">
       <div v-if="messageImages.length" class="user-images">
         <img
@@ -103,7 +113,9 @@ function continueResponse(): void {
           @click="openImage(img.path)"
         />
       </div>
-      <div v-if="content" class="bubble user-bubble">{{ content }}</div>
+      <div v-if="content" class="bubble user-bubble">
+        <MarkdownContent :source="content" />
+      </div>
     </div>
     <MessageParts v-else-if="hasParts" :parts="parts!" />
     <MarkdownContent v-else-if="showMarkdownFallback" :source="content" />
@@ -112,6 +124,29 @@ function continueResponse(): void {
       :parts="parts"
       :summary="runSummary"
     />
+
+    <div v-if="showStopCard" class="turn-stop" :class="`is-${stopReason}`">
+      <div class="stop-row">
+        <component :is="stopIcon" :size="15" :stroke-width="1.8" class="stop-icon" />
+        <span class="stop-title">{{ stopTitle }}</span>
+        <button
+          v-if="meta?.errorDetail"
+          type="button"
+          class="stop-detail-toggle"
+          :aria-expanded="stopDetailOpen"
+          @click="stopDetailOpen = !stopDetailOpen"
+        >
+          {{ t('chat.stopDetail') }}
+          <ChevronDown :size="12" class="stop-chev" :class="{ open: stopDetailOpen }" />
+        </button>
+        <button type="button" class="stop-continue" @click="continueResponse">
+          <RotateCcw :size="12" />
+          {{ t('common.continue') }}
+        </button>
+      </div>
+      <p v-if="stopHint" class="stop-hint">{{ stopHint }}</p>
+      <pre v-if="stopDetailOpen && meta?.errorDetail" class="stop-detail-text">{{ meta.errorDetail }}</pre>
+    </div>
 
     <div class="message-meta">
       <span class="timestamp">{{ formatMessageTimestamp(timestamp) }}</span>
@@ -142,25 +177,65 @@ function continueResponse(): void {
 .message-block.is-assistant {
   @apply items-start max-w-full;
 }
-.incomplete-banner {
-  @apply flex w-full items-center justify-between gap-3 rounded-[14px] border border-amber-200 bg-amber-50
-         px-3.5 py-2.5 text-[12px] font-medium text-amber-900;
+.turn-stop {
+  @apply mt-1 w-full rounded-xl border px-3 py-2;
+  border-color: color-mix(in srgb, var(--codex-border) 85%, transparent);
+  background: color-mix(in srgb, var(--codex-text) 2%, var(--codex-bg));
 }
-:global([data-theme='dark']) .incomplete-banner {
-  @apply border-amber-900/40 bg-amber-950/30 text-amber-200;
+.turn-stop.is-error {
+  border-color: color-mix(in srgb, #d92d20 20%, var(--codex-border));
+  background: color-mix(in srgb, #d92d20 3%, var(--codex-bg));
 }
-.continue-btn {
-  @apply inline-flex h-8 items-center gap-1 rounded-[10px] px-2.5 text-[12px] font-semibold
-         text-amber-900 hover:bg-amber-100 transition-colors;
+.stop-row {
+  @apply flex items-center gap-2;
 }
-:global([data-theme='dark']) .continue-btn {
-  @apply text-amber-100 hover:bg-amber-900/40;
+.stop-icon {
+  @apply shrink-0 text-codex-muted;
+}
+.turn-stop.is-error .stop-icon {
+  color: #d92d20;
+}
+:global([data-theme='dark']) .turn-stop.is-error .stop-icon {
+  color: #f97066;
+}
+.stop-title {
+  @apply min-w-0 flex-1 truncate text-[12.5px] font-medium text-codex-text-secondary;
+}
+.turn-stop.is-error .stop-title {
+  @apply text-codex-text;
+}
+.stop-detail-toggle {
+  @apply inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-[12px] text-codex-muted
+         transition-colors hover:bg-codex-hover hover:text-codex-text;
+}
+.stop-chev {
+  @apply transition-transform duration-150;
+}
+.stop-chev.open {
+  @apply rotate-180;
+}
+.stop-continue {
+  @apply inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-codex-border bg-codex-bg px-2.5
+         text-[12px] font-medium text-codex-text-secondary transition-colors
+         hover:border-codex-border-hover hover:bg-codex-hover hover:text-codex-text;
+}
+.stop-hint {
+  @apply m-0 mt-1.5 pl-[23px] text-[12px] leading-relaxed text-codex-muted;
+}
+.stop-detail-text {
+  @apply m-0 mt-2 max-h-44 overflow-auto rounded-lg px-2.5 py-2 text-[11px] leading-relaxed text-codex-text-secondary;
+  background: color-mix(in srgb, var(--codex-text) 4%, var(--codex-bg));
+  font-family: var(--codex-code-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .bubble {
   @apply text-[15px] font-normal leading-[1.5];
 }
 .user-bubble {
-  @apply inline-block max-w-[78%] whitespace-pre-wrap rounded-[18px] px-4 py-2.5 text-codex-text;
+  /* 用户消息同样走 Markdown 渲染(长 prompt 的标题/列表/代码不再是裸文本);
+     注意不能 pre-wrap:渲染后的块级标签间换行会被当成空白显示 */
+  @apply inline-block max-w-[78%] rounded-[18px] px-4 py-2.5 text-left text-codex-text;
   background-color: color-mix(in srgb, var(--codex-text) 5.5%, var(--codex-bg));
   border: 1px solid color-mix(in srgb, var(--codex-text) 4%, transparent);
   overflow-wrap: anywhere;

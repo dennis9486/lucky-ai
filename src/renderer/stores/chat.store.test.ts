@@ -192,7 +192,7 @@ describe('chat store — sendMessage happy path', () => {
     expect(h.summarizeAgentTitle).not.toHaveBeenCalled()
   })
 
-  it('surfaces a runner error inline and marks the run incomplete', async () => {
+  it('surfaces a runner error via meta (status card) and marks the run incomplete', async () => {
     const store = useChatStore()
     h.runAgentScope.mockRejectedValueOnce(new Error('boom'))
 
@@ -203,7 +203,10 @@ describe('chat store — sendMessage happy path', () => {
       content: string
       meta: Record<string, unknown>
     }
-    expect(finalMsg.content).toContain('boom')
+    // 错误不再拼进正文,而是进 meta 驱动气泡尾部的状态卡
+    expect(finalMsg.content).not.toContain('boom')
+    expect(finalMsg.meta.stopReason).toBe('error')
+    expect(String(finalMsg.meta.errorDetail)).toContain('boom')
     expect(finalMsg.meta.incomplete).toBe(true)
     expect(store.loopState.status).toBe('error')
   })
@@ -223,7 +226,9 @@ describe('chat store — sendMessage happy path', () => {
       meta: Record<string, unknown>
     }
     expect(finalMsg.content).toContain('I checked part of it.')
-    expect(finalMsg.content).toContain('chat.maxStepsReached')
+    // 步数上限提示不再拼进正文,由 meta.stopReason 驱动状态卡展示
+    expect(finalMsg.content).not.toContain('chat.maxStepsReached')
+    expect(finalMsg.meta.stopReason).toBe('max_steps')
     expect(finalMsg.meta.incomplete).toBe(true)
     expect(store.loopState.status).toBe('incomplete')
     expect(h.memoryCapture).not.toHaveBeenCalled()

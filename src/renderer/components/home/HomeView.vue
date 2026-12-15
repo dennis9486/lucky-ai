@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import WelcomeHeading from './WelcomeHeading.vue'
 import ComposerSection from './ComposerSection.vue'
-import IntegrationCards from './IntegrationCards.vue'
+import HomeQuickStart from './HomeQuickStart.vue'
 import { useChatStore } from '../../stores/chat.store.js'
 import { useUiStore } from '../../stores/ui.store.js'
 import { useSessionStore } from '../../stores/session.store.js'
@@ -35,7 +35,7 @@ async function handleSend(): Promise<void> {
           popover-placement="above"
           @send="handleSend"
         />
-        <IntegrationCards v-if="!projects.hasWorkspace" />
+        <HomeQuickStart />
       </div>
     </div>
   </div>

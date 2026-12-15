@@ -296,8 +296,9 @@
     "confirm": "Confirm",
     "confirmRun": "Confirm & run",
     "reject": "Reject",
-    "errorPrefix": "⚠️ Error: {message}",
-    "errorSimple": "Error: {message}",
+    "stopErrorTitle": "Request failed before finishing",
+    "stopMaxStepsTitle": "Step limit reached for this turn",
+    "stopDetail": "Details",
     "errorVisionUnsupported": "The current model does not accept image input, or this provider endpoint does not support the submitted image format. Raw error: {message}. Set this model's multimodal support to Off in Settings, or switch to a model with explicit multimodal support.",
     "errorContextTooLarge": "This request is too large for the model context window. Raw error: {message}. Reduce referenced files, images, or history context and try again.",
     "errorProviderAuth": "Model provider authentication failed. Raw error: {message}. Check the API key, Base URL, and selected model configuration.",
@@ -324,11 +325,20 @@
     "runSummaryStatusPending": "Pending",
     "incompleteLabel": "Response interrupted — partial content saved",
     "pendingResponse": "Thinking",
+    "statusThinking": "Thinking…",
+    "statusWriting": "Writing…",
+    "statusWaiting": "Waiting for approval…",
+    "statusStep": "Step {current}/{total}",
     "continuePrompt": "Please continue the task above"
   },
   "home": {
     "welcomeDefault": "What should we work on?",
-    "welcomeProject": "What should we build in {project}?"
+    "welcomeProject": "What should we build in {project}?",
+    "suggestFix": "Fix an error",
+    "suggestExplain": "Explain this code",
+    "suggestRefactor": "Refactor a module",
+    "suggestScript": "Write a script",
+    "recent": "Recent"
   },
   "context": {
     "chooseProject": "Choose project"
@@ -658,14 +668,6 @@
       "archiveConversations": "Archive conversations",
       "remove": "Remove"
     }
-  },
-  "integration": {
-    "slackTitle": "Connect messaging",
-    "slackDesc": "Get context from recent team discussions",
-    "emailTitle": "Connect email",
-    "emailDesc": "Summarize stakeholder requests from email",
-    "filesTitle": "Connect files",
-    "filesDesc": "Review results, research, and plans"
   },
   "sidebar": {
     "device": "Device",

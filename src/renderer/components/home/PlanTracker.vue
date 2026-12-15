@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 import { Check, Circle, LoaderCircle, ListChecks } from 'lucide-vue-next'
-import type { AgentPlan } from '../../../shared/types/ai.js'
+import type { AgentPlan, PlanStepStatus } from '../../../shared/types/ai.js'
 
 const props = defineProps<{
   plan: AgentPlan | null
@@ -14,7 +14,7 @@ const doneCount = computed(() => props.plan?.steps.filter((s) => s.status === 'd
 const totalCount = computed(() => props.plan?.steps.length ?? 0)
 const progress = computed(() => (totalCount.value ? (doneCount.value / totalCount.value) * 100 : 0))
 
-function stepIcon(status: string) {
+function stepIcon(status: PlanStepStatus): Component {
   if (status === 'done') return Check
   if (status === 'running') return LoaderCircle
   return Circle
@@ -32,72 +32,77 @@ function stepIcon(status: string) {
       <span class="plan-title">{{ plan.title }}</span>
       <span class="plan-progress">{{ doneCount }}/{{ totalCount }}</span>
     </button>
+    <div class="plan-bar" role="progressbar" :aria-valuenow="doneCount" :aria-valuemax="totalCount">
+      <div class="plan-bar-fill" :style="{ width: `${progress}%` }" />
+    </div>
 
-    <div v-if="!collapsed" class="plan-body">
-      <div class="plan-bar">
-        <div class="plan-bar-fill" :style="{ width: `${progress}%` }" />
-      </div>
-      <ol class="plan-steps">
-        <li
-          v-for="step in plan.steps"
-          :key="step.id"
-          class="plan-step"
-          :class="`is-${step.status}`"
-        >
+    <ol v-if="!collapsed" class="plan-steps">
+      <li
+        v-for="step in plan.steps"
+        :key="step.id"
+        class="plan-step"
+        :class="`is-${step.status}`"
+      >
+        <span class="step-icon-wrap">
           <component
             :is="stepIcon(step.status)"
             :size="14"
-            :stroke-width="step.status === 'running' ? 2 : 1.75"
+            :stroke-width="step.status === 'done' ? 2.25 : 1.75"
             class="step-icon"
             :class="{ spinning: step.status === 'running' }"
           />
-          <span class="step-text">{{ step.text }}</span>
-        </li>
-      </ol>
-    </div>
+        </span>
+        <span class="step-text">{{ step.text }}</span>
+      </li>
+    </ol>
   </div>
 </template>
 
 <style scoped>
 .plan-tracker {
-  @apply rounded-xl border border-codex-border bg-codex-hover overflow-hidden;
+  @apply overflow-hidden rounded-[14px] border bg-codex-bg;
+  border-color: color-mix(in srgb, var(--codex-border) 85%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 .plan-head {
-  @apply flex w-full items-center gap-2 px-4 py-2.5 text-left hover:bg-codex-bg transition-colors;
+  @apply flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-codex-hover;
 }
 .plan-icon {
-  @apply text-codex-accent shrink-0;
+  @apply shrink-0 text-codex-accent;
 }
 .plan-title {
-  @apply flex-1 text-[11px] font-semibold text-codex-text truncate;
+  @apply min-w-0 flex-1 truncate text-[12px] font-semibold text-codex-text;
 }
 .plan-progress {
-  @apply text-[10px] font-medium text-codex-muted tabular-nums;
-}
-.plan-body {
-  @apply px-4 pb-3 border-t border-codex-border;
+  @apply shrink-0 text-[11px] font-medium text-codex-muted tabular-nums;
 }
 .plan-bar {
-  @apply h-1 rounded-full bg-codex-border mt-3 mb-2 overflow-hidden;
+  @apply h-[2px] w-full bg-codex-hover;
 }
 .plan-bar-fill {
-  @apply h-full rounded-full transition-all duration-300;
-  background-color: color-mix(in srgb, var(--codex-accent) 80%, var(--codex-text));
+  @apply h-full rounded-full bg-codex-accent transition-all duration-300;
 }
 .plan-steps {
-  @apply flex flex-col gap-1.5 list-none m-0 p-0;
+  @apply m-0 flex list-none flex-col px-2.5 py-2;
 }
 .plan-step {
-  @apply flex items-start gap-2 text-[11px] leading-snug;
+  @apply flex items-start gap-2.5 rounded-lg px-2 py-[5px] text-[12.5px] leading-normal text-codex-text-secondary;
 }
-.step-icon {
-  @apply shrink-0 mt-0.5;
+.step-icon-wrap {
+  @apply mt-[2px] flex h-[15px] w-[15px] shrink-0 items-center justify-center;
 }
 .plan-step.is-pending .step-icon {
-  @apply text-codex-muted;
+  @apply text-codex-border-hover;
+}
+.plan-step.is-running {
+  @apply font-medium text-codex-text;
+  background-color: color-mix(in srgb, var(--codex-accent) 5%, var(--codex-bg));
 }
 .plan-step.is-running .step-icon {
   @apply text-codex-accent;
+}
+.plan-step.is-done {
+  @apply text-codex-muted;
 }
 .plan-step.is-done .step-icon {
   @apply text-emerald-600;
@@ -106,18 +111,23 @@ function stepIcon(status: string) {
   @apply text-emerald-400;
 }
 .plan-step.is-done .step-text {
-  @apply text-codex-muted line-through decoration-codex-border;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--codex-muted) 55%, transparent);
 }
-.plan-step.is-running .step-text {
-  @apply text-codex-text font-medium;
+.plan-step.is-skipped {
+  @apply text-codex-muted opacity-70;
+}
+.plan-step.is-skipped .step-icon {
+  @apply text-codex-border-hover;
 }
 .step-text {
-  @apply text-codex-text-secondary;
+  @apply min-w-0;
+  overflow-wrap: anywhere;
 }
 .spinning {
-  animation: spin 1s linear infinite;
+  animation: plan-spin 1s linear infinite;
 }
-@keyframes spin {
+@keyframes plan-spin {
   to { transform: rotate(360deg); }
 }
 </style>

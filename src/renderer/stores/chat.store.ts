@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { ChatMessage, AgentLoopState, MessagePart, TokenUsage, AgentPlan } from '../../shared/types/ai.js'
+import type { ChatMessage, AgentLoopState, MessagePart, TokenUsage, AgentPlan, ChatStopReason } from '../../shared/types/ai.js'
 import type { AgentScopeToolCallInfo } from '../../shared/types/agentscope.js'
 import type { AgentRuntimeEventSource, AgentRuntimeEventStatus } from '../../shared/types/agent-runtime.js'
 import { createLogger } from '../../shared/utils/log.js'
@@ -60,6 +60,7 @@ interface SessionRunState {
     toolCalls: AgentScopeToolCallInfo[]
   } | null
   activePlan: AgentPlan | null
+  agentDrivenPlan?: boolean
   planCollapsed: boolean
 }
 
@@ -80,6 +81,8 @@ export const useChatStore = defineStore('chat', () => {
   /** 当前流式回合对应的 assistant 消息 id，用于列表与 live 视图互斥展示 */
   const streamingMessageId = ref<string | null>(null)
   const activePlan = ref<AgentPlan | null>(null)
+  /** 当前计划是否由 agent 的 UpdatePlan 工具驱动（权威,无视 planMode 都展示,且状态以 agent 为准） */
+  const activePlanIsAgentDriven = ref(false)
   const planCollapsed = ref(false)
 
   const isRunning = computed(() => {
@@ -134,12 +137,14 @@ export const useChatStore = defineStore('chat', () => {
       if (!isRunning.value) {
         loopState.value = { status: 'idle', currentStep: 0, maxSteps: settingsStore.maxAgentSteps }
         activePlan.value = null
+        activePlanIsAgentDriven.value = false
       }
       return
     }
     loopState.value = run.loopState
     pendingConfirm.value = run.pendingConfirm
     activePlan.value = run.activePlan
+    activePlanIsAgentDriven.value = run.agentDrivenPlan ?? false
     planCollapsed.value = run.planCollapsed
     streamingMessageId.value = run.messageId
     inFlightRun.value = { chatSessionId: run.sessionId, messageId: run.messageId, parts: run.parts }
@@ -210,6 +215,7 @@ export const useChatStore = defineStore('chat', () => {
     loopState.value = runState.loopState
     pendingConfirm.value = runState.pendingConfirm
     activePlan.value = runState.activePlan
+    activePlanIsAgentDriven.value = runState.agentDrivenPlan ?? false
     planCollapsed.value = runState.planCollapsed
   }
 
@@ -335,6 +341,7 @@ export const useChatStore = defineStore('chat', () => {
       loopState: { status: 'running', currentStep: 0, maxSteps: settingsStore.maxAgentSteps },
       pendingConfirm: null,
       activePlan: uiStore.planMode ? null : activePlan.value,
+      agentDrivenPlan: uiStore.planMode ? false : activePlanIsAgentDriven.value,
       planCollapsed: uiStore.planMode ? false : planCollapsed.value
     }
     sessionRuns.value.set(sessionId, runState)
@@ -342,10 +349,15 @@ export const useChatStore = defineStore('chat', () => {
     let usedTools = false
     let errored = false
     let incomplete = false
+    // 非正常收尾的原因与错误原文：进 meta 驱动状态卡,不再把错误拼进消息正文
+    let stopReason: ChatStopReason | null = null
+    let stopDetail = ''
     let finishedStatus: AgentLoopState['status'] = 'running'
     let assistantText = ''
 
     const tryUpdatePlan = () => {
+      // agent 已用 UpdatePlan 驱动计划时,不再用脆弱的文本正则去覆盖
+      if (runState.agentDrivenPlan) return
       if (!uiStore.planMode || !assistantText.trim()) return
       const parsed = parsePlanFromText(assistantText, runState.activePlan?.id)
       if (!parsed) return
@@ -479,13 +491,22 @@ export const useChatStore = defineStore('chat', () => {
                   part.errorSummary = event.errorSummary
                   part.recoverySuggestion = event.recoverySuggestion
                 }
-                if (event.status === 'success' && activePlan.value) {
+                // 文本解析计划才自动推进；agent 驱动的计划由 UpdatePlan 自己标状态
+                if (event.status === 'success' && activePlan.value && !runState.agentDrivenPlan) {
                   activePlan.value = advancePlanOnToolDone(activePlan.value)
                 }
                 syncView()
                 schedulePersistStreaming()
                 break
               }
+
+              case 'plan':
+                // Deep Agent 结构化任务计划(UpdatePlan):权威,覆盖文本解析,无视 planMode 展示
+                runState.agentDrivenPlan = true
+                runState.activePlan = event.plan
+                syncRunUiFromState(runState)
+                schedulePersistStreaming()
+                break
 
               case 'tool_recovery': {
                 const part = findToolPart(parts, event.id)
@@ -528,7 +549,11 @@ export const useChatStore = defineStore('chat', () => {
                   runState.activePlan = {
                     ...runState.activePlan,
                     status: 'done',
-                    steps: runState.activePlan.steps.map((s) => ({ ...s, status: 'done' as const }))
+                    // agent 驱动的计划保留其显式步骤状态(可能有意留 pending/skipped);
+                    // 文本解析计划沿用旧行为:收尾时全标完成
+                    steps: runState.agentDrivenPlan
+                      ? runState.activePlan.steps
+                      : runState.activePlan.steps.map((s) => ({ ...s, status: 'done' as const }))
                   }
                 }
                 syncRunUiFromState(runState)
@@ -536,7 +561,7 @@ export const useChatStore = defineStore('chat', () => {
 
               case 'max_steps':
                 incomplete = true
-                appendText(parts, `\n\n> ${event.message}`)
+                stopReason = 'max_steps'
                 runState.loopState.status = 'incomplete'
                 syncRunUiFromState(runState)
                 syncView()
@@ -545,7 +570,8 @@ export const useChatStore = defineStore('chat', () => {
 
               case 'error':
                 errored = true
-                appendText(parts, `\n\n> ${tGlobal('chat.errorPrefix', { message: event.error })}`)
+                stopReason = 'error'
+                stopDetail = event.error
                 runState.loopState.status = 'error'
                 syncRunUiFromState(runState)
                 syncView()
@@ -557,7 +583,8 @@ export const useChatStore = defineStore('chat', () => {
       } catch (e) {
         errored = true
         logger.error('chat run failed', { sessionId: sessionId, error: e })
-        if (parts.length === 0) appendText(parts, tGlobal('chat.errorSimple', { message: String(e) }))
+        stopReason = 'error'
+        if (!stopDetail) stopDetail = String(e)
         runState.loopState.status = 'error'
         syncRunUiFromState(runState)
       }
@@ -591,16 +618,21 @@ export const useChatStore = defineStore('chat', () => {
         syncRunUiFromState(runState)
       }
 
-      if (parts.length > 0) {
+      if (parts.length > 0 || stopDetail) {
         if (persistTimer) {
           clearTimeout(persistTimer)
           persistTimer = null
         }
         const incompleteMeta = incomplete || errored || runState.loopState.status === 'stopped' || runState.loopState.status === 'incomplete'
         const runSummary = buildAgentRunSummary(parts)
-        const finalMeta = incompleteMeta
-          ? { streaming: false, incomplete: true, runSummary }
-          : { streaming: false, runSummary }
+        const resolvedStop = stopReason ?? (incompleteMeta ? 'interrupted' as const : null)
+        const finalMeta: ChatMessage['meta'] = {
+          streaming: false,
+          runSummary,
+          ...(incompleteMeta ? { incomplete: true } : {}),
+          ...(resolvedStop ? { stopReason: resolvedStop } : {}),
+          ...(stopDetail ? { errorDetail: stopDetail } : {})
+        }
         // 先结束 live 视图，再落盘最终消息，避免与列表中的同 id 消息短暂双显
         streamingParts.value = []
         await persistStreaming(finalMeta)
@@ -750,6 +782,7 @@ export const useChatStore = defineStore('chat', () => {
     runningSessionId,
     queuedMessages,
     activePlan,
+    activePlanIsAgentDriven,
     planCollapsed,
     sendMessage,
     confirmTools,

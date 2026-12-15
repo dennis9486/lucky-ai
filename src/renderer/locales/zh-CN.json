@@ -296,8 +296,9 @@
     "confirm": "确认",
     "confirmRun": "确认执行",
     "reject": "拒绝",
-    "errorPrefix": "⚠️ 错误：{message}",
-    "errorSimple": "错误：{message}",
+    "stopErrorTitle": "请求失败，回复未完成",
+    "stopMaxStepsTitle": "已达本轮步数上限",
+    "stopDetail": "详情",
     "errorVisionUnsupported": "当前模型不支持多模态图片内容，或该供应商的接口不支持本次图片格式。原始错误：{message}。请在「配置」里把该模型的多模态设为“不支持”，或切换到明确支持多模态的模型。",
     "errorContextTooLarge": "本次上下文过大，模型无法接收。原始错误：{message}。请减少引用文件/图片/历史上下文后重试。",
     "errorProviderAuth": "模型服务认证失败。原始错误：{message}。请检查 API Key、Base URL 和当前模型配置。",
@@ -324,11 +325,20 @@
     "runSummaryStatusPending": "待处理",
     "incompleteLabel": "回复已中断，以下内容已保存",
     "pendingResponse": "思考中",
+    "statusThinking": "正在思考…",
+    "statusWriting": "正在回复…",
+    "statusWaiting": "等待确认…",
+    "statusStep": "第 {current}/{total} 步",
     "continuePrompt": "请继续完成上面的任务"
   },
   "home": {
     "welcomeDefault": "我们该做什么？",
-    "welcomeProject": "我们应该在 {project} 中构建什么？"
+    "welcomeProject": "我们应该在 {project} 中构建什么？",
+    "suggestFix": "修复一个报错",
+    "suggestExplain": "解释这段代码",
+    "suggestRefactor": "重构一个模块",
+    "suggestScript": "写一个脚本",
+    "recent": "最近"
   },
   "context": {
     "chooseProject": "选择项目"
@@ -658,14 +668,6 @@
       "archiveConversations": "归档对话",
       "remove": "移除"
     }
-  },
-  "integration": {
-    "slackTitle": "连接消息传送",
-    "slackDesc": "从近期团队讨论中获取背景信息",
-    "emailTitle": "连接电子邮件",
-    "emailDesc": "总结电子邮件中利益相关方的请求",
-    "filesTitle": "连接文件",
-    "filesDesc": "审查结果、研究资料和计划"
   },
   "sidebar": {
     "device": "设备",
